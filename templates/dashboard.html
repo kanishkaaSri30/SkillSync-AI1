@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SkillSync AI - Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h2>SkillSync AI</h2>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/analyzer">Skill Analyzer</a>
+            <a href="/career">Careers</a>
+            <a href="/roadmap">Roadmap</a>
+            <a href="/profile">Profile</a>
+        </nav>
+    </header>
+
+
+    <section class="dashboard">
+
+        <h1>Welcome, Student! 👋</h1>
+
+        <p>Your personal career development dashboard.</p>
+
+
+        <!-- Dashboard Statistics -->
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+                <h3>📚 Completed Tasks</h3>
+                <h1 id="completed-tasks">0</h1>
+                <p>Learning tasks completed</p>
+            </div>
+
+            <div class="dash-card">
+                <h3>📈 Learning Progress</h3>
+                <h1 id="overall-progress">0%</h1>
+                <p>Your roadmap progress</p>
+            </div>
+
+            <div class="dash-card">
+                <h3>🎯 Career Match</h3>
+
+                <h1>
+                    {{ career_match }}{% if career_match != "--" %}%{% endif %}
+                </h1>
+
+                <p>Your resume career match</p>
+            </div>
+
+        </div>
+
+
+        <!-- Career Readiness Score -->
+
+        <div class="dash-card" style="margin-top:35px;">
+
+            <h3>🚀 Career Readiness Score</h3>
+
+            <h1 style="font-size:45px; margin-top:15px;">
+                {{ readiness_score }}%
+            </h1>
+
+            <p>Based on skills detected in your resume.</p>
+
+            <div style="background:#293653; height:15px; border-radius:10px; margin-top:15px; overflow:hidden;">
+
+                <div id="readiness-bar"
+                     style="width:0%; height:15px; background:#3878F5; border-radius:10px;">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Skill Analysis -->
+
+        <h2 style="margin-top:45px;">Your Skill Analysis</h2>
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+
+                <h3>✅ Detected Skills</h3>
+
+                {% if detected_skills %}
+
+                    {% for skill in detected_skills %}
+                        <p>✓ {{ skill }}</p>
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No skills detected yet. Upload your resume first.</p>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="dash-card">
+
+                <h3>📌 Skills to Improve</h3>
+
+                {% if missing_skills %}
+
+                    {% for skill in missing_skills %}
+                        <p>• {{ skill }}</p>
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>No missing skills available yet.</p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Download Report -->
+
+        <div class="dash-card" style="margin-top:35px; text-align:center;">
+
+            <h3>📥 Download Your Skill Report</h3>
+
+            <p>
+                Download your detected skills, missing skills,
+                career match and readiness score.
+            </p>
+
+            <br>
+
+            <a href="/download-report">
+                <button type="button">
+                    Download Skill Analysis Report
+                </button>
+            </a>
+
+        </div>
+
+
+        <!-- Explore Features -->
+
+        <h2 style="margin-top:45px;">Explore Your Features</h2>
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+
+                <h3>📄 Resume Analyzer</h3>
+
+                <p>Upload your resume and discover your technical skills.</p>
+
+                <br>
+
+                <a href="/analyzer">
+                    <button type="button">Analyze Resume</button>
+                </a>
+
+            </div>
+
+
+            <div class="dash-card">
+
+                <h3>🎯 Career Opportunities</h3>
+
+                <p>Explore career opportunities that match your skills.</p>
+
+                <br>
+
+                <a href="/career">
+                    <button type="button">Explore Careers</button>
+                </a>
+
+            </div>
+
+
+            <div class="dash-card">
+
+                <h3>📚 Learning Roadmap</h3>
+
+                <p>Complete weekly learning tasks and track your progress.</p>
+
+                <br>
+
+                <a href="/roadmap">
+                    <button type="button">View Roadmap</button>
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Dashboard JavaScript -->
+
+    <script>
+
+        let totalTasks = 0;
+        let completedTasks = 0;
+
+        for (let i = 0; i < localStorage.length; i++) {
+
+            let key = localStorage.key(i);
+
+            if (key && key.indexOf("skillsync-progress-") === 0) {
+
+                try {
+
+                    let progress = JSON.parse(
+                        localStorage.getItem(key)
+                    );
+
+                    if (Array.isArray(progress)) {
+
+                        totalTasks += progress.length;
+
+                        for (let j = 0; j < progress.length; j++) {
+
+                            if (progress[j] === true) {
+                                completedTasks++;
+                            }
+
+                        }
+
+                    }
+
+                } catch (error) {
+
+                    console.log("Progress data error");
+
+                }
+
+            }
+
+        }
+
+        let percentage = 0;
+
+        if (totalTasks > 0) {
+
+            percentage = Math.round(
+                (completedTasks / totalTasks) * 100
+            );
+
+        }
+
+        document.getElementById("completed-tasks").textContent =
+            completedTasks;
+
+        document.getElementById("overall-progress").textContent =
+            percentage + "%";
+
+
+        // Career Readiness Progress
+
+        let readiness = Number(
+            "{{ readiness_score | default(0) }}"
+        );
+
+        if (isNaN(readiness)) {
+            readiness = 0;
+        }
+
+        if (readiness < 0) {
+            readiness = 0;
+        }
+
+        if (readiness > 100) {
+            readiness = 100;
+        }
+
+        document.getElementById("readiness-bar").style.width =
+            readiness + "%";
+
+    </script>
+
+</body>
+</html>
