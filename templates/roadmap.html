@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SkillSync AI - Learning Roadmap</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body data-career="{{ career_name | default('', true) }}">
+
+    <header>
+        <h2>SkillSync AI</h2>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/analyzer">Skill Analyzer</a>
+            <a href="/career">Careers</a>
+            <a href="/roadmap">Roadmap</a>
+            <a href="/profile">Profile</a>
+        </nav>
+    </header>
+
+    <section class="dashboard">
+
+        <h1>Your Learning Roadmap</h1>
+
+        {% if career_name %}
+            <p>Personalized learning plan for {{ career_name }}</p>
+        {% else %}
+            <p>Improve your skills step by step and build your career.</p>
+        {% endif %}
+
+        <div class="dashboard-cards">
+
+            {% if roadmap_items %}
+
+                {% for item in roadmap_items %}
+
+                <div class="dash-card">
+
+                    <h3>Week {{ loop.index }}</h3>
+
+                    <p>{{ item }}</p>
+
+                    <label>
+                        <input type="checkbox" class="task-check">
+                        Mark as Completed
+                    </label>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="dash-card">
+                    <h3>Week 1</h3>
+                    <p>Learn programming fundamentals and basic concepts.</p>
+                    <label>
+                        <input type="checkbox" class="task-check">
+                        Mark as Completed
+                    </label>
+                </div>
+
+                <div class="dash-card">
+                    <h3>Week 2</h3>
+                    <p>Practice coding and improve problem-solving skills.</p>
+                    <label>
+                        <input type="checkbox" class="task-check">
+                        Mark as Completed
+                    </label>
+                </div>
+
+                <div class="dash-card">
+                    <h3>Week 3</h3>
+                    <p>Learn tools and technologies related to your career.</p>
+                    <label>
+                        <input type="checkbox" class="task-check">
+                        Mark as Completed
+                    </label>
+                </div>
+
+                <div class="dash-card">
+                    <h3>Week 4</h3>
+                    <p>Build a practical project using your learned skills.</p>
+                    <label>
+                        <input type="checkbox" class="task-check">
+                        Mark as Completed
+                    </label>
+                </div>
+
+                {% endif %}
+
+        </div>
+
+        <h2 style="margin-top:40px;">Your Learning Progress</h2>
+
+        <p id="progress-text">0% Completed</p>
+
+        <div style="background:#293653; height:15px; border-radius:10px; margin-top:15px; overflow:hidden;">
+
+            <div id="progress-bar"
+                 style="width:0%; height:15px; background:#3878F5; border-radius:10px;">
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:35px; color:#5B91FF;">
+            Learning Tip
+        </h3>
+
+        <p style="margin-top:10px;">
+            Practice every day, complete your weekly goals and keep improving your skills.
+        </p>
+
+        <br><br>
+
+        <a href="/analyzer">
+            <button type="button">Back to Skill Analyzer</button>
+        </a>
+
+    </section>
+
+    <script>
+
+        const tasks = document.querySelectorAll(".task-check");
+
+        const career = document.body.getAttribute("data-career") || "";
+
+        const storageKey = "skillsync-progress-" + career;
+
+        let savedProgress = [];
+
+        try {
+
+            savedProgress = JSON.parse(
+                localStorage.getItem(storageKey) || "[]"
+            );
+
+        } catch (error) {
+
+            savedProgress = [];
+
+        }
+
+        tasks.forEach(function(task, index) {
+
+            task.checked = savedProgress[index] === true;
+
+            task.addEventListener("change", updateProgress);
+
+        });
+
+        function updateProgress() {
+
+            let completed = 0;
+
+            let progress = [];
+
+            tasks.forEach(function(task) {
+
+                progress.push(task.checked);
+
+                if (task.checked) {
+                    completed++;
+                }
+
+            });
+
+            localStorage.setItem(
+                storageKey,
+                JSON.stringify(progress)
+            );
+
+            let percentage = 0;
+
+            if (tasks.length > 0) {
+                percentage = Math.round(
+                    (completed / tasks.length) * 100
+                );
+            }
+
+            document.getElementById("progress-text").textContent =
+                percentage + "% Completed";
+
+            document.getElementById("progress-bar").style.width =
+                percentage + "%";
+
+        }
+
+        updateProgress();
+
+    </script>
+
+</body>
+</html>
