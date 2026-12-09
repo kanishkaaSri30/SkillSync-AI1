@@ -2,3 +2,4 @@
 flask
 pypdf
 python-dotenv
+gunicorn
