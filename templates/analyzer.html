@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Analyzer - SkillSync AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h2>SkillSync AI</h2>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/analyzer">Skill Analyzer</a>
+            <a href="/career">Careers</a>
+            <a href="/roadmap">Roadmap</a>
+        </nav>
+    </header>
+
+    <section class="dashboard">
+
+        <h1>AI Skill Analyzer</h1>
+        <p>Upload your resume and discover your career opportunities.</p>
+
+        <div class="dash-card" style="margin-top:30px;">
+            <h3>📄 Upload Your Resume</h3>
+
+            <form action="/analyze" method="POST" enctype="multipart/form-data">
+                <input type="file" name="resume" accept=".pdf" required>
+                <br><br>
+                <button type="submit">Analyze My Skills</button>
+            </form>
+        </div>
+
+        {% if analyzed %}
+
+        <h2 style="margin-top:40px;">Your Analysis Results</h2>
+
+        <div class="dashboard-cards">
+
+            <div class="dash-card">
+                <h3>✅ Detected Skills</h3>
+
+                {% if detected_skills %}
+                    {% for skill in detected_skills %}
+                        <p>✔ {{ skill }}</p>
+                    {% endfor %}
+                {% else %}
+                    <p>No matching skills detected.</p>
+                {% endif %}
+            </div>
+
+            <div class="dash-card">
+                <h3>📌 Skills to Learn</h3>
+
+                {% for skill in missing_skills %}
+                    <p>• {{ skill }}</p>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <h2 style="margin-top:40px;">🎯 Recommended Careers</h2>
+
+        <div class="dashboard-cards">
+
+            {% if recommendations %}
+
+                {% for career in recommendations %}
+
+                    <div class="dash-card">
+                        <h3>{{ career.name }}</h3>
+
+                        <p>Skill Match: {{ career.percentage }}%</p>
+
+                        <p>Matched Skills:</p>
+
+                        {% for skill in career.matched %}
+                            <p>✔ {{ skill }}</p>
+                        {% endfor %}
+
+                        <br>
+
+                        <a href="{{ url_for('roadmap', career=career.name) }}">
+                            <button type="button">View Learning Roadmap</button>
+                        </a>
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="dash-card">
+                    <h3>No Career Match Found</h3>
+                    <p>Add more technical skills to your resume and try again.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</body>
+</html>
