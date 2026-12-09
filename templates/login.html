@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync AI - Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .login-container {
+            max-width: 450px;
+            margin: 70px auto;
+            padding: 40px;
+            background: #151D33;
+            border: 1px solid #293653;
+            border-radius: 15px;
+        }
+
+        .login-container h1 {
+            color: #5B91FF;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .login-container p {
+            color: #AAB4CC;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .login-container label {
+            display: block;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 20px;
+            background: #0B1020;
+            border: 1px solid #293653;
+            border-radius: 7px;
+            color: white;
+            font-size: 15px;
+        }
+
+        .login-container button {
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SkillSync AI</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/login">Login</a>
+    </nav>
+</header>
+
+<div class="login-container">
+
+    <h1>Welcome Back!</h1>
+    <p>Login to explore your career potential.</p>
+
+    <form action="/dashboard" method="POST">
+
+        <label>Student Name</label>
+        <input
+            type="text"
+            name="student_name"
+            placeholder="Enter your full name"
+            required
+        >
+
+        <label>Email Address</label>
+        <input
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+        >
+
+        <label>Password</label>
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <button type="submit">Login</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
